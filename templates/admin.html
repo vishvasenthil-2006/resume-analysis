@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - ResumeMatch{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">Administrator Dashboard</h2>
+
+<!-- Summary Counts -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Registered Users</div>
+            <div class="fs-2 fw-bold">{{ counts.users }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Uploaded Resumes</div>
+            <div class="fs-2 fw-bold">{{ counts.resumes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Completed Analyses</div>
+            <div class="fs-2 fw-bold">{{ counts.analyses }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted small">Job Descriptions</div>
+            <div class="fs-2 fw-bold">{{ counts.jobs }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Job Form -->
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Add New Job Description</h5>
+    <form method="POST" action="{{ url_for('admin_dashboard') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add_job">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Job Title</label>
+                <input type="text" class="form-control" name="title" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Company</label>
+                <input type="text" class="form-control" name="company">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Key Skills (comma separated)</label>
+                <input type="text" class="form-control" name="required_skills" placeholder="python, flask, mysql">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Job Description</label>
+                <textarea class="form-control" name="description" rows="3" required></textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Add Job</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Manage Existing Jobs -->
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Manage Job Descriptions</h5>
+    {% for job in jobs %}
+    <div class="border rounded p-3 mb-3">
+        <form method="POST" action="{{ url_for('admin_dashboard') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="edit_job">
+            <input type="hidden" name="job_id" value="{{ job.id }}">
+            <div class="row g-2 mb-2">
+                <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm" name="title" value="{{ job.title }}" required>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm" name="company" value="{{ job.company or '' }}" placeholder="Company">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm" name="required_skills" value="{{ job.required_skills or '' }}" placeholder="Skills">
+                </div>
+            </div>
+            <textarea class="form-control form-control-sm mb-2" name="description" rows="2" required>{{ job.description }}</textarea>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save Changes</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin_dashboard') }}" class="d-inline"
+              onsubmit="return confirm('Delete this job description?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete_job">
+            <input type="hidden" name="job_id" value="{{ job.id }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+            </div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No job descriptions found.</p>
+    {% endfor %}
+</div>
+
+<!-- Users, Resumes, and Results Tabs -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-3">Registered Users</h5>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.name }}</td>
+                            <td class="small">{{ u.email }}</td>
+                            <td><span class="badge bg-secondary">{{ u.role }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-3">Uploaded Resumes</h5>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>File</th><th>Owner</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for r in resumes %}
+                        <tr>
+                            <td class="small">{{ r.original_filename }}</td>
+                            <td class="small">{{ r.owner_name }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_download_resume', resume_id=r.id) }}" class="btn btn-sm btn-outline-secondary">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">All Analysis Results</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>ID</th><th>User</th><th>Resume</th><th>Job</th><th>Score</th><th>Match</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for a in analyses %}
+                        <tr>
+                            <td>#{{ a.id }}</td>
+                            <td>{{ a.owner_name }}</td>
+                            <td class="small">{{ a.original_filename }}</td>
+                            <td>{{ a.job_title }}</td>
+                            <td>{{ a.total_score }}/100</td>
+                            <td>{{ a.match_percentage }}%</td>
+                            <td><a href="{{ url_for('view_result', analysis_id=a.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - ResumeMatch{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-1">Analyze Resume & Match Job</h2>
+<p class="text-muted mb-4">Upload a new resume or select a saved one, then choose or paste a job description.</p>
+
+<form method="POST" action="{{ url_for('dashboard') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-4">
+        <!-- Left column: Resume Selection -->
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">1. Your Resume</h5>
+                <div class="mb-3">
+                    <label for="resume_file" class="form-label">Upload New Resume (PDF or DOCX, max 5 MB)</label>
+                    <input class="form-control" type="file" id="resume_file" name="resume_file" accept=".pdf,.docx">
+                </div>
+                <div class="text-center text-muted my-2 small">— OR —</div>
+                <div class="mb-2">
+                    <label for="saved_resume_id" class="form-label">Use a Previously Uploaded Resume</label>
+                    <select class="form-select" id="saved_resume_id" name="saved_resume_id">
+                        <option value="">-- Select saved resume --</option>
+                        {% for r in saved_resumes %}
+                            <option value="{{ r.id }}">{{ r.original_filename }} ({{ r.file_type.upper() }} &middot; {{ r.uploaded_at }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column: Job Description -->
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">2. Job Description</h5>
+                <div class="mb-3">
+                    <label for="job_id" class="form-label">Select a Stored Job Role (optional)</label>
+                    <select class="form-select" id="job_id" name="job_id">
+                        <option value="">-- Custom / paste below --</option>
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}" data-description="{{ job.description }}">
+                                {{ job.title }}{% if job.company %} ({{ job.company }}){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label for="job_text" class="form-label">Job Description Text</label>
+                    <textarea class="form-control" id="job_text" name="job_text" rows="6"
+                              placeholder="Select a stored job above or paste the job description here..." required></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary btn-lg px-4">Analyze Resume</button>
+    </div>
+</form>
+{% endblock %}

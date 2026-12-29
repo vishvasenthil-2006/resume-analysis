@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}ResumeMatch - AI Resume Analysis & Job Matching{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 border">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">AI Resume Analysis and Job Matching System</h1>
+        <p class="col-md-9 fs-5 text-muted mt-3">
+            Upload your PDF or DOCX resume, compare it against a target job description using TF-IDF
+            and cosine similarity, get a 100-point score breakdown, and receive practical improvement suggestions.
+        </p>
+        <div class="mt-4">
+            {% if current_user_id %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-2">Go to Dashboard</a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-lg">View History</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-2">Get Started</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg">Log In</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">1. Upload Resume</h5>
+                <p class="card-text text-muted">
+                    Upload a text-based PDF or Word (.docx) resume up to 5 MB. Your text, skills, education,
+                    experience, and projects are extracted automatically.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">2. Match with Job</h5>
+                <p class="card-text text-muted">
+                    Select a stored job role or paste any job description. TF-IDF and cosine similarity compute
+                    your match percentage and highlight matched vs. missing skills.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">3. Score & Improve</h5>
+                <p class="card-text text-muted">
+                    Review your 100-point score breakdown, follow targeted suggestions, compare past attempts,
+                    and download a clean text report.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

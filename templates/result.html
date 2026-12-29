@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result - ResumeMatch{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Analysis & Job Match Result</h2>
+        <p class="text-muted mb-0">
+            Resume: <strong>{{ result.original_filename }}</strong> &middot;
+            Target Job: <strong>{{ result.job_title }}</strong>
+        </p>
+    </div>
+    <div class="mt-2 mt-md-0">
+        <a href="{{ url_for('download_report', analysis_id=result.id) }}" class="btn btn-primary me-2">Download Text Report</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Analyze Another</a>
+    </div>
+</div>
+
+<!-- Top Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold">Resume Score</h5>
+            <div class="d-flex align-items-baseline gap-2 my-2">
+                <span class="score-circle">{{ result.total_score }}</span>
+                <span class="text-muted fs-5">/ 100</span>
+            </div>
+            <div class="progress mb-3" style="height: 12px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ result.total_score }}%;"></div>
+            </div>
+
+            <!-- Component Bars -->
+            <div class="small mb-2 d-flex justify-content-between">
+                <span>Skills</span><span>{{ result.skills_score }} / 30</span>
+            </div>
+            <div class="progress mb-2" style="height: 7px;">
+                <div class="progress-bar bg-info" style="width: {{ (result.skills_score / 30 * 100)|round }}%;"></div>
+            </div>
+
+            <div class="small mb-2 d-flex justify-content-between">
+                <span>Education</span><span>{{ result.education_score }} / 15</span>
+            </div>
+            <div class="progress mb-2" style="height: 7px;">
+                <div class="progress-bar bg-info" style="width: {{ (result.education_score / 15 * 100)|round }}%;"></div>
+            </div>
+
+            <div class="small mb-2 d-flex justify-content-between">
+                <span>Experience</span><span>{{ result.experience_score }} / 20</span>
+            </div>
+            <div class="progress mb-2" style="height: 7px;">
+                <div class="progress-bar bg-info" style="width: {{ (result.experience_score / 20 * 100)|round }}%;"></div>
+            </div>
+
+            <div class="small mb-2 d-flex justify-content-between">
+                <span>Projects</span><span>{{ result.projects_score }} / 15</span>
+            </div>
+            <div class="progress mb-2" style="height: 7px;">
+                <div class="progress-bar bg-info" style="width: {{ (result.projects_score / 15 * 100)|round }}%;"></div>
+            </div>
+
+            <div class="small mb-2 d-flex justify-content-between">
+                <span>Job Relevance</span><span>{{ result.relevance_score }} / 20</span>
+            </div>
+            <div class="progress" style="height: 7px;">
+                <div class="progress-bar bg-info" style="width: {{ (result.relevance_score / 20 * 100)|round }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold">Job Match Percentage</h5>
+            <div class="d-flex align-items-baseline gap-2 my-2">
+                <span class="score-circle">{{ result.match_percentage }}%</span>
+                <span class="text-muted">TF-IDF Cosine Similarity</span>
+            </div>
+            <div class="progress mb-4" style="height: 12px;">
+                <div class="progress-bar" role="progressbar" style="width: {{ result.match_percentage }}%; background-color: #0d5c63;"></div>
+            </div>
+
+            <h6 class="fw-bold">Matched Skills ({{ matched_skills|length }})</h6>
+            <div class="mb-3">
+                {% if matched_skills %}
+                    {% for skill in matched_skills %}
+                        <span class="badge rounded-pill skill-badge-matched me-1 mb-1 px-3 py-2">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted small">No required job skills matched yet.</span>
+                {% endif %}
+            </div>
+
+            <h6 class="fw-bold">Missing Skills ({{ missing_skills|length }})</h6>
+            <div>
+                {% if missing_skills %}
+                    {% for skill in missing_skills %}
+                        <span class="badge rounded-pill skill-badge-missing me-1 mb-1 px-3 py-2">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-success small">Great! All detected job skills are present.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Suggestions -->
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Improvement Suggestions</h5>
+    <ul class="list-group list-group-flush">
+        {% for item in suggestions %}
+            <li class="list-group-item px-0">{{ item }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- Extracted Candidate Details & Sections -->
+<div class="card p-4">
+    <h5 class="fw-bold mb-3">Extracted Candidate Information</h5>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <strong>Candidate Name:</strong> {{ result.candidate_name }}
+        </div>
+        <div class="col-md-6">
+            <strong>Email Address:</strong> {{ result.candidate_email }}
+        </div>
+        <div class="col-md-6">
+            <strong>Technical Skills:</strong> {{ result.technical_skills }}
+        </div>
+        <div class="col-md-6">
+            <strong>Soft Skills:</strong> {{ result.soft_skills }}
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <h6 class="fw-bold">Education</h6>
+            <div class="section-pre">{{ result.education_text }}</div>
+        </div>
+        <div class="col-md-6">
+            <h6 class="fw-bold">Experience</h6>
+            <div class="section-pre">{{ result.experience_text }}</div>
+        </div>
+        <div class="col-md-6">
+            <h6 class="fw-bold">Projects</h6>
+            <div class="section-pre">{{ result.projects_text }}</div>
+        </div>
+        <div class="col-md-6">
+            <h6 class="fw-bold">Certifications</h6>
+            <div class="section-pre">{{ result.certifications_text }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

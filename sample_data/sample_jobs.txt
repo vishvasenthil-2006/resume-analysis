@@ -1,0 +1,11 @@
+Sample Job Descriptions for Testing
+====================================
+
+1. Python Flask Backend Developer (TechNova Solutions)
+We are looking for a junior Python Backend Developer to build and maintain web applications using Python, Flask, MySQL, and REST APIs. The candidate should understand HTML, CSS, JavaScript, SQL queries, Git, and unit testing. Good communication, teamwork, and problem solving skills are required.
+
+2. Data Analyst Intern (InsightMetrics Pvt Ltd)
+Seeking a Data Analyst Intern with strong skills in Python, SQL, Pandas, NumPy, Excel, and data visualization. Familiarity with scikit-learn, machine learning basics, and statistical analysis is a plus. Must have analytical thinking, attention to detail, and presentation skills.
+
+3. Frontend Web Developer (PixelCraft Studio)
+Looking for a Frontend Web Developer proficient in HTML, CSS, JavaScript, Bootstrap, and React. Experience with responsive design, Git, and consuming REST APIs is expected. Strong creativity, time management, and collaboration skills are valued.
