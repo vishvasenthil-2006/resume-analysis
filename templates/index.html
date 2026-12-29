@@ -1,59 +1,111 @@
 {% extends "base.html" %}
-{% block title %}ResumeMatch - AI Resume Analysis & Job Matching{% endblock %}
+{% block title %}ResumeMatch - AI Resume Analysis &amp; Job Matching{% endblock %}
 
 {% block content %}
-<div class="p-5 mb-4 bg-white rounded-3 border">
-    <div class="container-fluid py-3">
-        <h1 class="display-5 fw-bold">AI Resume Analysis and Job Matching System</h1>
-        <p class="col-md-9 fs-5 text-muted mt-3">
-            Upload your PDF or DOCX resume, compare it against a target job description using TF-IDF
-            and cosine similarity, get a 100-point score breakdown, and receive practical improvement suggestions.
-        </p>
-        <div class="mt-4">
-            {% if current_user_id %}
-                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-2">Go to Dashboard</a>
-                <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-lg">View History</a>
-            {% else %}
-                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-2">Get Started</a>
-                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg">Log In</a>
-            {% endif %}
+<!-- Hero Section -->
+<section class="hero-card p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="hero-badge mb-3">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                AI Career Companion &middot; TF-IDF + 100-Point Rubric
+            </span>
+            <h1 class="display-5 fw-bold mb-3">Optimize Your Resume &amp; Match Every Job Faster</h1>
+            <p class="lead text-muted mb-4">
+                Upload your PDF or DOCX resume, benchmark it against real job descriptions with
+                TF-IDF cosine similarity, uncover missing skills, and track your score improvements over time.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if current_user_id %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-4">Open Dashboard</a>
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-lg px-4">View History</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4">Start Free Analysis</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg px-4">Log In</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card p-4 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-muted text-uppercase">Sample Match Preview</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Ready</span>
+                </div>
+                <div class="score-circle mb-1">84 <span class="fs-6 text-muted fw-normal">/ 100</span></div>
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar bg-success" style="width: 84%;"></div>
+                </div>
+                <div class="small text-muted mb-2">Matched: <span class="text-dark fw-semibold">Python, Flask, MySQL, Git</span></div>
+                <div class="small text-muted">Suggested: <span class="text-danger fw-semibold">Docker, Unit Testing</span></div>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 p-3">
-            <div class="card-body">
-                <h5 class="card-title fw-bold">1. Upload Resume</h5>
-                <p class="card-text text-muted">
-                    Upload a text-based PDF or Word (.docx) resume up to 5 MB. Your text, skills, education,
-                    experience, and projects are extracted automatically.
+<!-- Feature Cards -->
+<section class="mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-hover h-100 p-4">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                </div>
+                <h5 class="fw-bold">Resume Builder &amp; Scorer</h5>
+                <p class="text-muted mb-0">
+                    Extracts candidate details, skills, education, experience, and projects from PDF/DOCX files and grades your resume out of 100.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-hover h-100 p-4">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </div>
+                <h5 class="fw-bold">Skill Gap Analyzer</h5>
+                <p class="text-muted mb-0">
+                    Compares your resume against target job descriptions using TF-IDF &amp; cosine similarity to highlight matched and missing skills.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-hover h-100 p-4">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </div>
+                <h5 class="fw-bold">Interview Preparation &amp; Tracking</h5>
+                <p class="text-muted mb-0">
+                    Generates tailored project ideas, measurable-impact tips, side-by-side history comparisons, and downloadable reports to prep for interviews.
                 </p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 p-3">
-            <div class="card-body">
-                <h5 class="card-title fw-bold">2. Match with Job</h5>
-                <p class="card-text text-muted">
-                    Select a stored job role or paste any job description. TF-IDF and cosine similarity compute
-                    your match percentage and highlight matched vs. missing skills.
-                </p>
+</section>
+
+<!-- 3-Step Workflow -->
+<section class="card p-4">
+    <h5 class="fw-bold mb-3">How It Works in 3 Simple Steps</h5>
+    <div class="row g-3">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+            <span class="step-badge flex-shrink-0">1</span>
+            <div>
+                <div class="fw-semibold">Upload PDF or DOCX</div>
+                <div class="text-muted small">Text is validated and parsed locally up to 5 MB.</div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex align-items-start gap-3">
+            <span class="step-badge flex-shrink-0">2</span>
+            <div>
+                <div class="fw-semibold">Pick or Paste Job Role</div>
+                <div class="text-muted small">Choose a stored job or paste any custom description.</div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex align-items-start gap-3">
+            <span class="step-badge flex-shrink-0">3</span>
+            <div>
+                <div class="fw-semibold">Review Score &amp; Improve</div>
+                <div class="text-muted small">View your 100-point score, gaps, and export a report.</div>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 p-3">
-            <div class="card-body">
-                <h5 class="card-title fw-bold">3. Score & Improve</h5>
-                <p class="card-text text-muted">
-                    Review your 100-point score breakdown, follow targeted suggestions, compare past attempts,
-                    and download a clean text report.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
 {% endblock %}

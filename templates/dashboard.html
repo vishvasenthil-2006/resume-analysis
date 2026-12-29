@@ -2,8 +2,13 @@
 {% block title %}Dashboard - ResumeMatch{% endblock %}
 
 {% block content %}
-<h2 class="fw-bold mb-1">Analyze Resume & Match Job</h2>
-<p class="text-muted mb-4">Upload a new resume or select a saved one, then choose or paste a job description.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Analyze Resume &amp; Match Job</h2>
+        <p class="text-muted mb-0">Upload a new resume or select a saved one, then choose or paste a job description.</p>
+    </div>
+    <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-sm px-3">View Past Analyses</a>
+</div>
 
 <form method="POST" action="{{ url_for('dashboard') }}" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -11,14 +16,17 @@
         <!-- Left column: Resume Selection -->
         <div class="col-md-6">
             <div class="card p-4 h-100">
-                <h5 class="fw-bold mb-3">1. Your Resume</h5>
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="step-badge">1</span>
+                    <h5 class="fw-bold mb-0">Your Resume</h5>
+                </div>
                 <div class="mb-3">
-                    <label for="resume_file" class="form-label">Upload New Resume (PDF or DOCX, max 5 MB)</label>
+                    <label for="resume_file" class="form-label fw-semibold">Upload New Resume (PDF or DOCX, max 5 MB)</label>
                     <input class="form-control" type="file" id="resume_file" name="resume_file" accept=".pdf,.docx">
                 </div>
-                <div class="text-center text-muted my-2 small">— OR —</div>
+                <div class="text-center text-muted my-2 small fw-semibold">— OR —</div>
                 <div class="mb-2">
-                    <label for="saved_resume_id" class="form-label">Use a Previously Uploaded Resume</label>
+                    <label for="saved_resume_id" class="form-label fw-semibold">Use a Previously Uploaded Resume</label>
                     <select class="form-select" id="saved_resume_id" name="saved_resume_id">
                         <option value="">-- Select saved resume --</option>
                         {% for r in saved_resumes %}
@@ -32,9 +40,12 @@
         <!-- Right column: Job Description -->
         <div class="col-md-6">
             <div class="card p-4 h-100">
-                <h5 class="fw-bold mb-3">2. Job Description</h5>
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="step-badge">2</span>
+                    <h5 class="fw-bold mb-0">Job Description</h5>
+                </div>
                 <div class="mb-3">
-                    <label for="job_id" class="form-label">Select a Stored Job Role (optional)</label>
+                    <label for="job_id" class="form-label fw-semibold">Select a Stored Job Role (optional)</label>
                     <select class="form-select" id="job_id" name="job_id">
                         <option value="">-- Custom / paste below --</option>
                         {% for job in jobs %}
@@ -45,7 +56,7 @@
                     </select>
                 </div>
                 <div class="mb-2">
-                    <label for="job_text" class="form-label">Job Description Text</label>
+                    <label for="job_text" class="form-label fw-semibold">Job Description Text</label>
                     <textarea class="form-control" id="job_text" name="job_text" rows="6"
                               placeholder="Select a stored job above or paste the job description here..." required></textarea>
                 </div>
@@ -54,7 +65,7 @@
     </div>
 
     <div class="mt-4 d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary btn-lg px-4">Analyze Resume</button>
+        <button type="submit" class="btn btn-primary btn-lg px-5">Analyze Resume</button>
     </div>
 </form>
 {% endblock %}
