@@ -67,7 +67,7 @@
     <h5 class="fw-bold mb-3">Manage Job Descriptions</h5>
     {% for job in jobs %}
     <div class="border rounded p-3 mb-3">
-        <form method="POST" action="{{ url_for('admin_dashboard') }}">
+        <form method="POST" action="{{ url_for('admin_dashboard') }}" id="edit-job-{{ job.id }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="action" value="edit_job">
             <input type="hidden" name="job_id" value="{{ job.id }}">
@@ -83,17 +83,17 @@
                 </div>
             </div>
             <textarea class="form-control form-control-sm mb-2" name="description" rows="2" required>{{ job.description }}</textarea>
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-outline-primary">Save Changes</button>
         </form>
-        <form method="POST" action="{{ url_for('admin_dashboard') }}" class="d-inline"
-              onsubmit="return confirm('Delete this job description?');">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="action" value="delete_job">
-            <input type="hidden" name="job_id" value="{{ job.id }}">
-            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-        </form>
-            </div>
+        <div class="d-flex gap-2">
+            <button type="submit" form="edit-job-{{ job.id }}" class="btn btn-sm btn-outline-primary">Save Changes</button>
+            <form method="POST" action="{{ url_for('admin_dashboard') }}" class="d-inline"
+                  onsubmit="return confirm('Delete this job description?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete_job">
+                <input type="hidden" name="job_id" value="{{ job.id }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+        </div>
     </div>
     {% else %}
     <p class="text-muted mb-0">No job descriptions found.</p>

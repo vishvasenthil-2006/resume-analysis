@@ -35,11 +35,11 @@ SECTION_ALIASES = {
 
 
 def find_skills_in_text(text, skill_list):
-    """Find skills from skill_list present in text using word-boundary matching."""
+    """Find skills from skill_list present in text using boundary-safe matching."""
     lower_text = text.lower()
     found = []
     for skill in skill_list:
-        pattern = r"(?<!\w)" + re.escape(skill.lower()) + r"(?!\w)"
+        pattern = r"(?<![\w+#])" + re.escape(skill.lower()) + r"(?![\w+#])"
         if re.search(pattern, lower_text):
             found.append(skill)
     return found

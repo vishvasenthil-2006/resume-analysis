@@ -483,6 +483,10 @@ def compare_history():
         flash("Invalid selection.", "danger")
         return redirect(url_for("history"))
 
+    if id1 == id2:
+        flash("Please select two different analyses to compare.", "warning")
+        return redirect(url_for("history"))
+
     first = query_one(
         "SELECT ra.*, r.original_filename FROM resume_analysis ra "
         "JOIN resumes r ON ra.resume_id = r.id WHERE ra.id = %s AND ra.user_id = %s",

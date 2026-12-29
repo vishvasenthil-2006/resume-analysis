@@ -233,6 +233,85 @@ class TestFlaskRoutes(unittest.TestCase):
         self.assertIn("text/plain", resp.content_type)
         self.assertIn(b"AI RESUME ANALYSIS & JOB MATCHING REPORT", resp.data)
 
+    def test_cpp_and_csharp_do_not_falsely_match_c(self):
+        analysis = analyze_resume("Skills: C++, C#, Python")
+        self.assertIn("c++", analysis["technical_skills"])
+        self.assertIn("c#", analysis["technical_skills"])
+        self.assertNotIn("c", analysis["technical_skills"])
+
+    @patch("app.query_one")
+    def test_compare_history_rejects_duplicate_and_compares_two(self, mock_query_one):
+        self._set_session(user_id=2, role="user")
+
+        # Duplicate IDs rejected
+        resp = self.client.post(
+            "/history/compare",
+            data={"csrf_token": "test-csrf-token", "analysis_ids": ["5", "5"]},
+            follow_redirects=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"two different analyses", resp.data)
+
+        # Two distinct analyses compared
+        mock_query_one.side_effect = [
+            {
+                "id": 1, "user_id": 2, "original_filename": "v1.pdf", "job_title": "Dev",
+                "created_at": "2026-12-28 10:00:00", "total_score": 60, "match_percentage": 40.0,
+                "skills_score": 20, "education_score": 15, "experience_score": 10,
+                "projects_score": 10, "relevance_score": 5,
+            },
+            {
+                "id": 2, "user_id": 2, "original_filename": "v2.pdf", "job_title": "Dev",
+                "created_at": "2026-12-29 10:00:00", "total_score": 78, "match_percentage": 65.5,
+                "skills_score": 25, "education_score": 15, "experience_score": 15,
+                "projects_score": 10, "relevance_score": 13,
+            },
+        ]
+        resp = self.client.post(
+            "/history/compare",
+            data={"csrf_token": "test-csrf-token", "analysis_ids": ["1", "2"]},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"+18 points", resp.data)
+        self.assertIn(b"+25.5%", resp.data)
+
+    @patch("app.execute_query")
+    def test_profile_update_and_logout(self, mock_execute):
+        self._set_session(user_id=2, name="Old Name", role="user")
+
+        # Short password rejected
+        resp = self.client.post(
+            "/profile",
+            data={
+                "csrf_token": "test-csrf-token",
+                "name": "New Name",
+                "phone": "1234567890",
+                "new_password": "short",
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"at least 8 characters", resp.data)
+
+        # Valid update
+        resp = self.client.post(
+            "/profile",
+            data={
+                "csrf_token": "test-csrf-token",
+                "name": "New Name",
+                "phone": "1234567890",
+                "new_password": "",
+            },
+            follow_redirects=True,
+        )
+        self.assertIn(b"Profile updated successfully", resp.data)
+        mock_execute.assert_called_once()
+
+        # Logout clears session
+        resp = self.client.post("/logout", data={"csrf_token": "test-csrf-token"})
+        self.assertEqual(resp.status_code, 302)
+        with self.client.session_transaction() as sess:
+            self.assertNotIn("user_id", sess)
+
 
 if __name__ == "__main__":
     unittest.main()
